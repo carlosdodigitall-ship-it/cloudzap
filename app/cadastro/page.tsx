@@ -49,12 +49,27 @@ export default function Cadastro() {
 
       if (signUpError) {
         const msg = String(signUpError.message || "").toLowerCase();
+        const code = String((signUpError as any).code || "");
         if (
+          code === "user_already_exists" ||
           msg.includes("user already registered") ||
-          msg.includes("already registered") ||
-          msg.includes("already exists")
+          msg.includes("already registered")
         ) {
-          setError("Este e-mail já possui uma conta no CloudZap. Entre com seus dados na página de login.");
+          // A conta já foi criada numa tentativa anterior: tenta entrar
+          // direto com a senha digitada, sem travar o usuário no cadastro.
+          const { data: signInData, error: signInError } =
+            await supabase.auth.signInWithPassword({
+              email: cleanEmail,
+              password,
+            });
+          if (!signInError && signInData.session) {
+            router.replace("/dashboard");
+            router.refresh();
+            return;
+          }
+          setError(
+            "Este e-mail já possui uma conta no CloudZap, mas a senha não confere. Entre com a senha usada no primeiro cadastro ou recupere a senha na página de login."
+          );
         } else {
           setError("Não foi possível criar a conta: " + signUpError.message);
         }
