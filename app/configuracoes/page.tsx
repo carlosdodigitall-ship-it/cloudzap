@@ -133,8 +133,8 @@ export default function ConfiguracoesPage() {
         </div>
 
         {message && (
-          <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
-            <CheckCircle2 size={18} className="text-emerald-600" />
+          <div className="flex items-center gap-2 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm font-semibold text-blue-800">
+            <CheckCircle2 size={18} className="text-blue-600" />
             <span>{message}</span>
           </div>
         )}
@@ -180,7 +180,7 @@ export default function ConfiguracoesPage() {
                 </div>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-bold ${
-                    whatsappConnected ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
+                    whatsappConnected ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-600"
                   }`}
                 >
                   {whatsappConnected ? "WhatsApp Conectado" : "Aguardando Conexão"}

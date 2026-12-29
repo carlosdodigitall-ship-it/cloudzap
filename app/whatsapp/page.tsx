@@ -250,8 +250,8 @@ export default function WhatsAppPage() {
 
         {/* Notificações */}
         {message && (
-          <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
-            <CheckCircle2 size={20} className="shrink-0 text-emerald-600" />
+          <div className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm font-semibold text-blue-800">
+            <CheckCircle2 size={20} className="shrink-0 text-blue-600" />
             <span>{message}</span>
           </div>
         )}
@@ -337,17 +337,17 @@ export default function WhatsAppPage() {
                 <p className="text-xs font-black uppercase tracking-widest text-slate-400">Status da Instância</p>
                 <h2 className="mt-1 text-2xl font-black text-slate-950">{status}</h2>
                 {connectedPhone && (
-                  <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-emerald-600">
+                  <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-blue-600">
                     <Smartphone size={14} /> Número: +{connectedPhone}
                   </p>
                 )}
               </div>
               <span
                 className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-black ${
-                  connected ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600"
+                  connected ? "bg-blue-50 text-blue-700 border border-blue-200" : "bg-slate-100 text-slate-600"
                 }`}
               >
-                <span className={`h-2 w-2 rounded-full ${connected ? "bg-emerald-500 animate-pulse" : "bg-slate-400"}`} />
+                <span className={`h-2 w-2 rounded-full ${connected ? "bg-blue-500 animate-pulse" : "bg-slate-400"}`} />
                 {connected ? "Conectado" : "Aguardando conexão"}
               </span>
             </div>
@@ -407,10 +407,10 @@ export default function WhatsAppPage() {
             <div className="my-6 grid min-h-[280px] place-items-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-4">
               {connected ? (
                 <div className="text-center space-y-2 p-4">
-                  <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-100 text-emerald-700">
+                  <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-blue-100 text-blue-700">
                     <CheckCircle2 size={32} />
                   </div>
-                  <p className="text-sm font-bold text-emerald-800">WhatsApp Conectado!</p>
+                  <p className="text-sm font-bold text-blue-800">WhatsApp Conectado!</p>
                   <p className="text-xs text-slate-500">Sua instância está ativa e pronta para envios.</p>
                 </div>
               ) : qrImage ? (

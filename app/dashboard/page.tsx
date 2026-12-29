@@ -8,7 +8,7 @@ import {Users,ReceiptText,WalletCards,AlertTriangle,Loader2,TrendingUp,ArrowUpRi
 type Charge={id:string;amount:number;due_date:string;status:string;description:string;customer_id?:string|null};
 type Customer={id:string;name:string};
 
-const emptyStats={received:0,open:0,overdue:0,customers:0,openCount:0,overdueCount:0};
+const emptyStats={received:0,receivedMonth:0,open:0,overdue:0,dueToday:0,dueTodayCount:0,customers:0,openCount:0,overdueCount:0};
 
 export default function Dashboard(){
  const [loading,setLoading]=useState(true);
@@ -50,12 +50,15 @@ export default function Dashboard(){
    setCustomerNames(names);
 
    const received=rows.filter(x=>x.status==="paid").reduce((a,x)=>a+Number(x.amount||0),0);
+   const monthKey=new Date().toISOString().slice(0,7);
+   const receivedMonth=rows.filter(x=>x.status==="paid"&&x.due_date?.slice(0,7)===monthKey).reduce((a,x)=>a+Number(x.amount||0),0);
+   const dueTodayRows=rows.filter(x=>(x.status==="pending"||x.status==="open")&&x.due_date===new Date().toISOString().slice(0,10));
    const openRows=rows.filter(x=>x.status==="pending"||x.status==="open");
    const today=new Date().toISOString().slice(0,10);
    const overdueRows=rows.filter(x=>x.status==="overdue"||((x.status==="pending"||x.status==="open")&&x.due_date<today));
 
    setStats({
-    received,
+    received,receivedMonth,dueToday:dueTodayRows.reduce((a,x)=>a+Number(x.amount||0),0),dueTodayCount:dueTodayRows.length,
     open:openRows.reduce((a,x)=>a+Number(x.amount||0),0),
     overdue:overdueRows.reduce((a,x)=>a+Number(x.amount||0),0),
     customers:customersRes.count||customers.length,
@@ -91,21 +94,30 @@ export default function Dashboard(){
  },[recent]);
  const maxMonth=Math.max(1,...monthly.map(m=>m.value));
 
+ const inadimplencia=stats.open>0?Math.round(stats.overdue/stats.open*100):0;
  const cards=[
-  ["Total recebido",money(stats.received),"Pagamentos confirmados",WalletCards],
-  ["Em aberto",money(stats.open),stats.openCount+" cobranças",ReceiptText],
-  ["Vencido",money(stats.overdue),stats.overdueCount+" cobranças",AlertTriangle],
-  ["Clientes",String(stats.customers),"Clientes cadastrados",Users]
+  ["Recebido no mês",money(stats.receivedMonth),"Pagamentos confirmados no mês",WalletCards],
+  ["Vence hoje",money(stats.dueToday),stats.dueTodayCount+" cobranças para cobrar hoje",ReceiptText],
+  ["Vencidas / inadimplência",money(stats.overdue),stats.overdueCount+" cobranças · "+inadimplencia+"% do aberto",AlertTriangle],
+  ["A receber",money(stats.open),stats.openCount+" cobranças em aberto · "+stats.customers+" clientes",Users]
  ] as const;
 
- return <DashboardShell title="Dashboard">
-  {loading?<div className="flex items-center justify-center py-24"><Loader2 className="animate-spin text-emerald-700" size={30}/></div>:error?<div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-700"><p className="font-black">Não foi possível carregar o dashboard</p><p className="mt-1 text-sm">{error}</p></div>:<>
-   <div className="mb-6 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-lime-50 p-5">
-    <div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-600 text-white"><TrendingUp size={21}/></div><div><p className="text-xs font-extrabold uppercase tracking-widest text-emerald-700">CloudZap</p><h2 className="text-lg font-black text-slate-950">Visão geral da sua operação</h2></div></div>
+ return <DashboardShell title="Gestor de Cobrança">
+  {loading?<div className="flex items-center justify-center py-24"><Loader2 className="animate-spin text-blue-700" size={30}/></div>:error?<div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-700"><p className="font-black">Não foi possível carregar o dashboard</p><p className="mt-1 text-sm">{error}</p></div>:<>
+   <div className="mb-6 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 via-white to-sky-50 p-5">
+    <div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-600 text-white"><TrendingUp size={21}/></div><div><p className="text-xs font-extrabold uppercase tracking-widest text-blue-700">CloudZap</p><h2 className="text-lg font-black text-slate-950">Gestor de cobrança — sua carteira em tempo real</h2></div></div>
    </div>
 
    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    {cards.map(([a,b,c,I])=>{const Icon=I;return <div key={a} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><p className="text-sm text-slate-500">{a}</p><Icon size={18} className="text-emerald-700"/></div><p className="mt-2 text-2xl font-black text-slate-950">{b}</p><p className="mt-2 text-xs font-bold text-slate-500">{c}</p></div>})}
+    {cards.map(([a,b,c,I])=>{const Icon=I;return <div key={a} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><p className="text-sm text-slate-500">{a}</p><Icon size={18} className="text-blue-700"/></div><p className="mt-2 text-2xl font-black text-slate-950">{b}</p><p className="mt-2 text-xs font-bold text-slate-500">{c}</p></div>})}
+   </div>
+
+   <div className="mt-6 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-700 to-blue-500 p-5 text-white shadow-lg shadow-blue-700/20">
+    <h2 className="text-lg font-black">Régua de cobrança no WhatsApp</h2>
+    <p className="mt-1 text-sm text-blue-100">Lembrete antes do vencimento, no dia e no atraso — mensagem pronta para cada cliente.</p>
+    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+     {[["Antes","Aviso amigável 3 dias antes"],["No dia","Cobrança com Pix no vencimento"],["Atraso","Lembrete firme após vencer"]].map(([a,b])=><a key={a} href="/cobrancas" className="rounded-xl bg-white/10 p-3 transition hover:bg-white/20"><p className="font-black">{a}</p><p className="text-xs text-blue-100">{b}</p></a>)}
+    </div>
    </div>
 
    <div className="mt-6">
@@ -115,24 +127,24 @@ export default function Dashboard(){
     </div>
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
      {[
-      {label:"Clientes",desc:"Cadastre e acompanhe seus clientes.",href:"/clientes",icon:Users,box:"bg-gradient-to-br from-emerald-700 to-emerald-500",soft:"bg-emerald-50",text:"text-emerald-700"},
-      {label:"Cobranças",desc:"Controle vencimentos e pagamentos.",href:"/cobrancas",icon:ReceiptText,box:"bg-gradient-to-br from-emerald-800 to-emerald-600",soft:"bg-emerald-50",text:"text-emerald-800"},
-      {label:"Planos",desc:"Organize seus planos e serviços.",href:"/planos",icon:WalletCards,box:"bg-gradient-to-br from-lime-600 to-emerald-600",soft:"bg-lime-50",text:"text-lime-800"},
-      {label:"Financeiro",desc:"Acompanhe sua movimentação.",href:"/financeiro",icon:TrendingUp,box:"bg-gradient-to-br from-emerald-600 to-teal-500",soft:"bg-emerald-50",text:"text-emerald-700"},
-      {label:"CRM",desc:"Gerencie leads e oportunidades.",href:"/crm/kanban",icon:ArrowUpRight,box:"bg-gradient-to-br from-emerald-900 to-emerald-700",soft:"bg-emerald-50",text:"text-emerald-900"},
-      {label:"WhatsApp",desc:"Centralize sua comunicação.",href:"/whatsapp",icon:MessagesSquare,box:"bg-gradient-to-br from-teal-600 to-emerald-500",soft:"bg-teal-50",text:"text-teal-800"},
-      {label:"Relatórios",desc:"Veja indicadores da operação.",href:"/relatorios",icon:BarChart3,box:"bg-gradient-to-br from-emerald-700 to-lime-500",soft:"bg-emerald-50",text:"text-emerald-800"},
-      {label:"Integrações",desc:"Conecte suas ferramentas.",href:"/integracoes",icon:PlugZap,box:"bg-gradient-to-br from-slate-900 to-emerald-800",soft:"bg-emerald-50",text:"text-emerald-900"}
+      {label:"Clientes",desc:"Cadastre e acompanhe seus clientes.",href:"/clientes",icon:Users,box:"bg-gradient-to-br from-blue-700 to-blue-500",soft:"bg-blue-50",text:"text-blue-700"},
+      {label:"Cobranças",desc:"Controle vencimentos e pagamentos.",href:"/cobrancas",icon:ReceiptText,box:"bg-gradient-to-br from-blue-800 to-blue-600",soft:"bg-blue-50",text:"text-blue-800"},
+      {label:"Planos",desc:"Organize seus planos e serviços.",href:"/planos",icon:WalletCards,box:"bg-gradient-to-br from-sky-600 to-blue-600",soft:"bg-sky-50",text:"text-sky-800"},
+      {label:"Financeiro",desc:"Acompanhe sua movimentação.",href:"/financeiro",icon:TrendingUp,box:"bg-gradient-to-br from-blue-600 to-cyan-500",soft:"bg-blue-50",text:"text-blue-700"},
+      {label:"CRM",desc:"Gerencie leads e oportunidades.",href:"/crm/kanban",icon:ArrowUpRight,box:"bg-gradient-to-br from-blue-900 to-blue-700",soft:"bg-blue-50",text:"text-blue-900"},
+      {label:"WhatsApp",desc:"Centralize sua comunicação.",href:"/whatsapp",icon:MessagesSquare,box:"bg-gradient-to-br from-cyan-600 to-blue-500",soft:"bg-cyan-50",text:"text-cyan-800"},
+      {label:"Relatórios",desc:"Veja indicadores da operação.",href:"/relatorios",icon:BarChart3,box:"bg-gradient-to-br from-blue-700 to-sky-500",soft:"bg-blue-50",text:"text-blue-800"},
+      {label:"Integrações",desc:"Conecte suas ferramentas.",href:"/integracoes",icon:PlugZap,box:"bg-gradient-to-br from-slate-900 to-blue-800",soft:"bg-blue-50",text:"text-blue-900"}
      ].map(item=>{const Icon=item.icon;return <a key={item.label} href={item.href} className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex items-center gap-3"><div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white ${item.box}`}><Icon size={20}/></div><div className="min-w-0"><h3 className="font-black text-slate-900">{item.label}</h3><p className="mt-0.5 text-xs leading-5 text-slate-500">{item.desc}</p></div></div><div className={`mt-4 inline-flex rounded-lg px-2.5 py-1 text-[11px] font-extrabold ${item.soft} ${item.text}`}>Acessar →</div></a>})}
     </div>
    </div>
 
    <div className="mt-6 grid gap-6 lg:grid-cols-[1.35fr_.65fr]">
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-     <div className="flex items-start justify-between"><div><h2 className="font-extrabold text-slate-950">Recebimentos</h2><p className="text-sm text-slate-500">Últimos 6 meses</p></div><div className="rounded-xl bg-emerald-50 p-2 text-emerald-700"><ArrowUpRight size={18}/></div></div>
+     <div className="flex items-start justify-between"><div><h2 className="font-extrabold text-slate-950">Recebimentos</h2><p className="text-sm text-slate-500">Últimos 6 meses</p></div><div className="rounded-xl bg-blue-50 p-2 text-blue-700"><ArrowUpRight size={18}/></div></div>
      <div className="mt-6 flex h-56 items-end gap-3 border-b border-slate-100 px-2">
       {monthly.map(m=><div key={m.key} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-       <div className="relative flex w-full flex-1 items-end"><div title={money(m.value)} className="w-full rounded-t-xl bg-gradient-to-t from-emerald-700 to-emerald-400 transition-all" style={{height:`${Math.max(m.value?8:2,m.value/maxMonth*100)}%`}}/></div>
+       <div className="relative flex w-full flex-1 items-end"><div title={money(m.value)} className="w-full rounded-t-xl bg-gradient-to-t from-blue-700 to-blue-400 transition-all" style={{height:`${Math.max(m.value?8:2,m.value/maxMonth*100)}%`}}/></div>
        <span className="text-[11px] font-bold capitalize text-slate-400">{m.label}</span>
       </div>)}
      </div>
@@ -142,7 +154,7 @@ export default function Dashboard(){
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
      <h2 className="font-extrabold text-slate-950">Visão financeira</h2><p className="text-sm text-slate-500">Distribuição atual</p>
      <div className="mt-6 space-y-5">
-      {[["Recebido",money(stats.received),receivedPct,"bg-emerald-500"],["Em aberto",money(stats.open),openPct,"bg-emerald-300"],["Vencido",money(stats.overdue),overduePct,"bg-red-400"]].map(([label,value,pct,color])=><div key={String(label)}><div className="mb-2 flex justify-between text-sm font-bold"><span>{label}</span><span>{value}</span></div><div className="h-3 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${color}`} style={{width:`${pct}%`}}/></div></div>)}
+      {[["Recebido",money(stats.received),receivedPct,"bg-blue-500"],["Em aberto",money(stats.open),openPct,"bg-blue-300"],["Vencido",money(stats.overdue),overduePct,"bg-red-400"]].map(([label,value,pct,color])=><div key={String(label)}><div className="mb-2 flex justify-between text-sm font-bold"><span>{label}</span><span>{value}</span></div><div className="h-3 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${color}`} style={{width:`${pct}%`}}/></div></div>)}
      </div>
      <div className="mt-7 rounded-2xl bg-slate-50 p-4"><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Total monitorado</p><p className="mt-1 text-2xl font-black">{money(stats.received+stats.open+stats.overdue)}</p></div>
     </div>

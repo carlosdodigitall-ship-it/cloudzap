@@ -123,7 +123,7 @@ export default function Cadastro() {
 
           {success ? (
             <div className="py-8 text-center space-y-5">
-              <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-emerald-600">
+              <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-blue-100 text-blue-600">
                 <CheckCircle2 size={36} />
               </div>
               <h2 className="text-2xl font-black text-slate-900">Conta criada com sucesso!</h2>

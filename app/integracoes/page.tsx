@@ -42,7 +42,7 @@ const providers: Array<{
     id: "asaas",
     name: "Asaas",
     description: "Pix, boleto, cartão, assinaturas e webhooks.",
-    accent: "from-cyan-500 to-teal-600",
+    accent: "from-cyan-500 to-cyan-600",
     help: "A conexão será validada no servidor. A chave nunca deve ficar no navegador.",
   },
 ];
@@ -155,7 +155,7 @@ export default function IntegracoesPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">
+        <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
           <div className="flex gap-3">
             <ShieldCheck className="mt-0.5 shrink-0" size={19} />
             <div><strong>Segurança:</strong> o Gestor I9 não deve pedir senha de Stripe ou Mercado Pago. Usaremos autorização oficial/OAuth. Chaves secretas ficam somente no servidor.</div>
@@ -186,7 +186,7 @@ export default function IntegracoesPage() {
                         <div className={`grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ${provider.accent} text-white shadow-lg`}>
                           <CreditCard size={22} />
                         </div>
-                        {connected ? <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700"><CheckCircle2 size={14} /> Conectado</span>
+                        {connected ? <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-700"><CheckCircle2 size={14} /> Conectado</span>
                           : pending ? <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-black text-amber-700">Pendente</span>
                           : <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-black text-slate-600">Não conectado</span>}
                       </div>

@@ -205,6 +205,24 @@ export default function CobrancasPage() {
     }
   }
 
+
+  function waMeLink(charge: ChargeItem) {
+    const raw=(charge as any).customers; const customer=Array.isArray(raw)?raw[0]:raw;
+    const phone = String(customer?.phone || "").replace(/\D/g, "");
+    if (!phone) return "#";
+    const full = phone.startsWith("55") ? phone : "55" + phone;
+    const today = new Date().toISOString().slice(0, 10);
+    const stage = charge.due_date < today ? "atraso" : charge.due_date === today ? "hoje" : "antes";
+    const valor = Number(charge.amount || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const venc = new Date(charge.due_date + "T00:00:00").toLocaleDateString("pt-BR");
+    const msg = stage === "atraso"
+      ? `Olá ${customer?.name || ""}! Sua cobrança de ${valor} (${charge.description}) venceu em ${venc}. Pode regularizar hoje? Qualquer dúvida me chama aqui.`
+      : stage === "hoje"
+      ? `Olá ${customer?.name || ""}! Hoje vence sua cobrança de ${valor} (${charge.description}). Segue para pagamento via Pix. Obrigado!`
+      : `Olá ${customer?.name || ""}! Passando para lembrar: sua cobrança de ${valor} (${charge.description}) vence em ${venc}. Qualquer dúvida me chama aqui.`;
+    return `https://wa.me/${full}?text=${encodeURIComponent(msg)}`;
+  }
+
   async function sendWhatsAppCharge(chargeId: string) {
     setSendingChargeId(chargeId);
     setError("");
@@ -403,12 +421,12 @@ export default function CobrancasPage() {
         )}
 
         {successNotice && (
-          <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
+          <div className="flex items-center justify-between rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm font-semibold text-blue-800">
             <div className="flex items-center gap-2">
-              <CheckCircle2 size={18} className="shrink-0 text-emerald-600" />
+              <CheckCircle2 size={18} className="shrink-0 text-blue-600" />
               <span>{successNotice}</span>
             </div>
-            <button onClick={() => setSuccessNotice("")} className="text-emerald-500 hover:text-emerald-700">
+            <button onClick={() => setSuccessNotice("")} className="text-blue-500 hover:text-blue-700">
               <X size={16} />
             </button>
           </div>
@@ -441,11 +459,11 @@ export default function CobrancasPage() {
           <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Recebidas</p>
-              <div className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-700">
                 <CircleDollarSign size={18} />
               </div>
             </div>
-            <p className="mt-3 text-2xl font-black text-emerald-700">{money(stats.paidVal)}</p>
+            <p className="mt-3 text-2xl font-black text-blue-700">{money(stats.paidVal)}</p>
             <p className="mt-1 text-xs text-slate-500">{stats.paidCount} faturas pagas</p>
           </div>
 
@@ -546,7 +564,7 @@ export default function CobrancasPage() {
                         <td className="py-3.5 px-4 font-medium">{dateBR(charge.due_date)}</td>
                         <td className="py-3.5 px-4">
                           {isPaid ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">
                               <Check size={12} /> Pago
                             </span>
                           ) : isOverdue ? (
@@ -561,7 +579,7 @@ export default function CobrancasPage() {
                         </td>
                         <td className="py-3.5 px-4">
                           {charge.whatsapp_message_sent ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
                               <CheckCircle2 size={11} /> Enviado
                             </span>
                           ) : (
@@ -577,7 +595,7 @@ export default function CobrancasPage() {
                               onClick={() => sendWhatsAppCharge(charge.id)}
                               disabled={sendingChargeId === charge.id || !customer?.phone}
                               title={customer?.phone ? "Enviar cobrança via WhatsApp Z-API" : "Cliente sem telefone"}
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-black text-white hover:bg-emerald-700 disabled:opacity-40 transition"
+                              className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-[11px] font-black text-white hover:bg-blue-700 disabled:opacity-40 transition"
                             >
                               {sendingChargeId === charge.id ? (
                                 <Loader2 size={12} className="animate-spin" />
@@ -586,6 +604,7 @@ export default function CobrancasPage() {
                               )}
                               <span>WhatsApp</span>
                             </button>
+                            <a href={waMeLink(charge)} target="_blank" rel="noreferrer" title="Mensagem pronta da régua (antes / no dia / atraso)" className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-[11px] font-black text-blue-700 hover:bg-blue-100 transition">Régua</a>
 
                             {/* Alternar Pago/Pendente */}
                             <button
@@ -593,7 +612,7 @@ export default function CobrancasPage() {
                               title={isPaid ? "Reabrir cobrança" : "Marcar como paga"}
                               className={`rounded-lg p-1.5 transition ${
                                 isPaid
-                                  ? "text-emerald-700 hover:bg-emerald-50"
+                                  ? "text-blue-700 hover:bg-blue-50"
                                   : "text-slate-500 hover:bg-slate-100"
                               }`}
                             >

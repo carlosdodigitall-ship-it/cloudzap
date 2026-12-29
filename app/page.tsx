@@ -75,13 +75,13 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:py-28">
           <div>
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2 text-xs font-extrabold text-blue-700 shadow-sm">
-              <Sparkles size={15} /> Gestão de cobranças mais simples
+              <Sparkles size={15} /> Gestor de cobrança completo
             </div>
             <h1 className="max-w-3xl text-5xl font-black tracking-[-0.04em] text-slate-950 sm:text-6xl lg:text-7xl">
-              Organize suas cobranças e tenha <span className="text-blue-600">mais controle.</span>
+              Cobre seus clientes no WhatsApp e <span className="text-blue-600">receba em dia.</span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600 sm:text-xl">
-              O CloudZap reúne clientes, cobranças, recorrências, financeiro, WhatsApp e relatórios em um só lugar.
+              O CloudZap é o gestor de cobrança completo: clientes, planos, cobranças recorrentes, régua de lembretes no WhatsApp, Pix, financeiro e inadimplência sob controle em um só lugar.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/cadastro" className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-700 via-blue-600 to-blue-500 px-7 py-4 font-extrabold text-white shadow-xl shadow-blue-700/25 hover:from-blue-800 hover:via-blue-700 hover:to-blue-600">
