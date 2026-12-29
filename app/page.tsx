@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BarChart3, BellRing, Check, CheckCircle2, CreditCard, MessageCircle, ShieldCheck, Sparkles, Users, WalletCards } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { PLANS } from "@/lib/plans";
 
 const features = [
   { title: "Clientes organizados", text: "Cadastre clientes, contatos e acompanhe todo o histórico.", icon: Users },
@@ -11,46 +12,6 @@ const features = [
   { title: "Notificações", text: "Tenha uma visão rápida dos eventos que merecem sua atenção.", icon: BellRing },
 ];
 
-const plans = [
-  {
-    name: "Teste Grátis",
-    price: "0",
-    period: "3 dias",
-    description: "Conheça o CloudZap antes de escolher seu plano.",
-    badge: "Comece grátis",
-    items: ["3 dias de acesso", "Até 1 cliente", "Até 1 WhatsApp", "Recursos principais da plataforma"],
-  },
-  {
-    name: "Mensal Essencial",
-    price: "20",
-    period: "/mês",
-    description: "Para começar com uma operação pequena e organizada.",
-    items: ["Até 50 clientes", "1 usuário", "1 WhatsApp", "Cobranças e recorrências", "Financeiro e relatórios"],
-  },
-  {
-    name: "Mensal Profissional",
-    price: "30",
-    period: "/mês",
-    description: "Para quem precisa atender uma carteira sem limite de clientes.",
-    featured: true,
-    badge: "Mais escolhido",
-    items: ["Clientes ilimitados", "1 usuário", "1 WhatsApp", "Todos os recursos essenciais", "Relatórios e gestão completa"],
-  },
-  {
-    name: "Master",
-    price: "Personalizado",
-    period: "",
-    description: "Para operações maiores que precisam trabalhar com equipe.",
-    items: ["Clientes ilimitados", "Até 10 usuários", "1 WhatsApp", "Recursos completos", "Estrutura para equipe"],
-  },
-  {
-    name: "Anual",
-    price: "Personalizado",
-    period: "",
-    description: "Para quem prefere organizar a plataforma em um ciclo anual.",
-    items: ["Até 1.000 clientes", "1 usuário", "1 WhatsApp", "Recursos completos", "Cobrança anual"],
-  },
-];
 
 export default function Home() {
   return (
@@ -142,11 +103,11 @@ export default function Home() {
           <div className="text-center">
             <p className="text-sm font-extrabold uppercase tracking-widest text-blue-600">Planos</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Escolha o plano ideal para sua operação.</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-slate-600">Comece com 3 dias de teste e evolua conforme sua carteira de clientes e sua equipe crescerem.</p>
+            <p className="mx-auto mt-4 max-w-2xl text-slate-600">Comece com 7 dias de teste grátis (até 10 clientes) e evolua conforme sua carteira crescer. Pagamento no cartão, com segurança da Stripe.</p>
           </div>
 
-          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-5">
-            {plans.map((plan) => (
+          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            {PLANS.map((plan) => (
               <div key={plan.name} className={plan.featured ? "relative flex flex-col rounded-3xl border-2 border-blue-600 bg-white p-6 shadow-2xl shadow-blue-100" : "relative flex flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl"}>
                 {plan.badge && (
                   <div className={plan.featured ? "absolute -top-3 left-5 rounded-full bg-blue-600 px-3 py-1 text-xs font-black text-white" : "absolute -top-3 left-5 rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-700"}>
@@ -156,16 +117,10 @@ export default function Home() {
                 <h3 className="mt-2 text-xl font-black text-slate-950">{plan.name}</h3>
                 <p className="mt-2 min-h-[72px] text-sm leading-6 text-slate-500">{plan.description}</p>
                 <div className="mt-5 min-h-[54px]">
-                  {plan.price === "0" ? (
-                    <><span className="text-4xl font-black text-slate-950">Grátis</span><span className="ml-2 text-sm font-semibold text-slate-500">{plan.period}</span></>
-                  ) : plan.price === "Personalizado" ? (
-                    <span className="text-2xl font-black text-slate-950">Personalizado</span>
-                  ) : (
-                    <><span className="text-4xl font-black text-slate-950">R$ {plan.price}</span><span className="text-sm text-slate-500">{plan.period}</span></>
-                  )}
+                  {<><span className="text-4xl font-black text-slate-950">{plan.priceLabel}</span><span className="ml-2 text-sm font-semibold text-slate-500">{plan.period}</span></>}
                 </div>
-                <Link href="/cadastro" className={plan.featured ? "mt-6 flex justify-center rounded-xl bg-blue-600 px-4 py-3 font-extrabold text-white hover:bg-blue-700" : "mt-6 flex justify-center rounded-xl border border-slate-200 px-4 py-3 font-extrabold text-slate-800 hover:bg-slate-50"}>
-                  {plan.name === "Teste Grátis" ? "Começar teste" : "Começar agora"}
+                <Link href={plan.href} className={plan.featured ? "mt-6 flex justify-center rounded-xl bg-blue-600 px-4 py-3 font-extrabold text-white hover:bg-blue-700" : "mt-6 flex justify-center rounded-xl border border-slate-200 px-4 py-3 font-extrabold text-slate-800 hover:bg-slate-50"}>
+                  {plan.cta}
                 </Link>
                 <ul className="mt-6 space-y-3">
                   {plan.items.map((item) => (
@@ -180,8 +135,8 @@ export default function Home() {
           </div>
 
           <div className="mx-auto mt-8 max-w-4xl rounded-2xl border border-blue-100 bg-white p-5 text-center shadow-sm">
-            <p className="font-bold text-slate-800">Período de teste: 3 dias</p>
-            <p className="mt-1 text-sm leading-6 text-slate-500">Durante o teste, a conta fica limitada a 1 cliente e 1 número de WhatsApp. Após o período, o acesso aguarda a ativação de um plano.</p>
+            <p className="font-bold text-slate-800">Período de teste: 7 dias grátis</p>
+            <p className="mt-1 text-sm leading-6 text-slate-500">Durante o teste, a conta fica limitada a 10 clientes. Depois, escolha o Mensal (até 500 clientes), o Premium ilimitado ou o Anual ilimitado e pague no cartão pela Stripe.</p>
           </div>
         </div>
       </section>

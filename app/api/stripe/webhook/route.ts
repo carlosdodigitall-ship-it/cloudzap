@@ -17,7 +17,7 @@ function verifyStripeSignature(payload: string, signature: string, secret: strin
   });
 }
 
-async function saveSubscription(subscription: any, organizationId: string, planCode = "mensal_20") {
+async function saveSubscription(subscription: any, organizationId: string, planCode = "mensal") {
   const supabase = createClient();
   const status = subscription.status || "unknown";
   const currentPeriodEnd = subscription.current_period_end ? new Date(subscription.current_period_end * 1000).toISOString() : null;
@@ -34,8 +34,12 @@ async function saveSubscription(subscription: any, organizationId: string, planC
     updated_at: new Date().toISOString(),
   }, { onConflict: "organization_id,provider" });
   if (error) throw error;
+  const active = ["active", "trialing"].includes(status);
   await supabase.from("organizations").update({
-    access_status: ["active", "trialing"].includes(status) ? "active" : "blocked",
+    access_status: active ? "active" : "blocked",
+    subscription_plan_code: planCode,
+    subscription_status: status,
+    ...(active ? { activated_at: new Date().toISOString() } : {}),
   }).eq("id", organizationId);
 }
 
@@ -57,7 +61,7 @@ export async function POST(request: Request) {
 
     if (event.type === "checkout.session.completed") {
       const organizationId = object?.metadata?.organization_id;
-      const planCode = object?.metadata?.plan_code || "mensal_20";
+      const planCode = object?.metadata?.plan_code || "mensal";
       if (organizationId && object?.subscription) {
         await saveSubscription({
           id: object.subscription,
@@ -70,7 +74,7 @@ export async function POST(request: Request) {
 
     if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
       const organizationId = object?.metadata?.organization_id;
-      if (organizationId && object?.id) await saveSubscription(object, organizationId, object?.metadata?.plan_code || "mensal_20");
+      if (organizationId && object?.id) await saveSubscription(object, organizationId, object?.metadata?.plan_code || "mensal");
     }
 
     if (event.type === "invoice.paid" || event.type === "invoice.payment_succeeded") {

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { createClient } from "@/lib/supabase/client";
+import { customerLimitForPlan } from "@/lib/plans";
 
 type Option = { id: string; name: string };
 type Charge = { id: string; description: string; amount: number; due_date: string; status: string; payment_method: string | null; paid_at: string | null; created_at: string };
@@ -87,6 +88,14 @@ export default function ClientesPage() {
     if (!validWhatsApp(form.phone)) return setError("Informe um WhatsApp válido com DDD.");
     setSaving(true); setError("");
     const supabase = createClient();
+    if (!editing) {
+      const { data: org } = await supabase.from("organizations").select("subscription_plan_code").eq("id", orgId).maybeSingle();
+      const limit = customerLimitForPlan(org?.subscription_plan_code);
+      if (limit !== null && rows.length >= limit) {
+        setSaving(false);
+        return setError(`Seu plano permite até ${limit} clientes. Faça upgrade em Assinatura para cadastrar mais.`);
+      }
+    }
     const payload = {
       organization_id: orgId, name: form.name.trim(), phone: form.phone.replace(/\s+/g, " ").trim(),
       email: form.email.trim() || null, document: form.document.trim() || null, plan_id: form.planId || null,
