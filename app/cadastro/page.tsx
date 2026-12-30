@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { Logo } from "@/components/logo";
 import { createClient } from "@/lib/supabase/client";
+import { withTimeout, authErrorMessage } from "@/lib/auth-helpers";
 import { useRouter } from "next/navigation";
 import { Check, ShieldCheck, Sparkles, CheckCircle2, ArrowRight } from "lucide-react";
 
@@ -35,7 +36,7 @@ export default function Cadastro() {
         return;
       }
 
-      const { data, error: signUpError } = await supabase.auth.signUp({
+      const { data, error: signUpError } = await withTimeout(supabase.auth.signUp({
         email: cleanEmail,
         password,
         options: {
@@ -45,7 +46,7 @@ export default function Cadastro() {
             organization_name: cleanName || "Minha empresa",
           },
         },
-      });
+      }));
 
       if (signUpError) {
         const msg = String(signUpError.message || "").toLowerCase();
@@ -58,10 +59,10 @@ export default function Cadastro() {
           // A conta já foi criada numa tentativa anterior: tenta entrar
           // direto com a senha digitada, sem travar o usuário no cadastro.
           const { data: signInData, error: signInError } =
-            await supabase.auth.signInWithPassword({
+            await withTimeout(supabase.auth.signInWithPassword({
               email: cleanEmail,
               password,
-            });
+            }));
           if (!signInError && signInData.session) {
             router.replace("/dashboard");
             router.refresh();
@@ -71,8 +72,28 @@ export default function Cadastro() {
             "Este e-mail já possui uma conta no CloudZap, mas a senha não confere. Entre com a senha usada no primeiro cadastro ou recupere a senha na página de login."
           );
         } else {
-          setError("Não foi possível criar a conta: " + signUpError.message);
+          setError(authErrorMessage(signUpError as any));
         }
+        setLoading(false);
+        return;
+      }
+
+      // Supabase, com confirmacao de e-mail ativa, responde SEM erro e SEM
+      // sessao quando o e-mail ja existe, com identities vazio (usuario
+      // ofuscado). Sem detectar isso a tela ficava parada sem mensagem.
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        const { data: signInData, error: signInError } =
+          await withTimeout(supabase.auth.signInWithPassword({ email: cleanEmail, password }));
+        if (!signInError && signInData.session) {
+          router.replace("/dashboard");
+          router.refresh();
+          return;
+        }
+        setError(
+          signInError && String((signInError as any).code || "") === "email_not_confirmed"
+            ? "Este e-mail já possui uma conta, mas ainda falta confirmar o e-mail. Verifique sua caixa de entrada ou recupere a senha no login."
+            : "Este e-mail já possui uma conta no CloudZap, mas a senha não confere. Entre com a senha usada no primeiro cadastro ou recupere a senha na página de login."
+        );
         setLoading(false);
         return;
       }
@@ -93,7 +114,7 @@ export default function Cadastro() {
       }
     } catch (err: any) {
       console.error("Erro no cadastro:", err);
-      setError("Não foi possível conectar ao servidor. Verifique a conexão e tente novamente.");
+      setError(err?.message === "timeout" ? "A conexão demorou demais e não respondeu. Verifique sua internet e tente novamente." : "Não foi possível conectar ao servidor. Verifique a conexão e tente novamente.");
     } finally {
       setLoading(false);
     }

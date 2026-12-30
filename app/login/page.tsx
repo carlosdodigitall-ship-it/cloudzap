@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { Logo } from "@/components/logo";
 import { createClient } from "@/lib/supabase/client";
+import { withTimeout, authErrorMessage } from "@/lib/auth-helpers";
 import { useRouter } from "next/navigation";
 
 export default function Login() {
@@ -20,20 +21,24 @@ export default function Login() {
     setLoading(true);
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await withTimeout(supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
         password,
-      });
+      }));
       if (error) {
-        setError("E-mail ou senha inválidos.");
+        setError(authErrorMessage(error as any));
+        return;
+      }
+      if (!data.session) {
+        setError("Não foi possível iniciar a sessão. Confirme seu e-mail ou tente novamente.");
         return;
       }
       const next = new URLSearchParams(window.location.search).get("next");
       router.replace(next && next.startsWith("/") ? next : "/dashboard");
       router.refresh();
-    } catch (err) {
+    } catch (err: any) {
       console.error("Erro no login:", err);
-      setError("Não foi possível conectar ao servidor. Tente novamente.");
+      setError(err?.message === "timeout" ? "A conexão demorou demais e não respondeu. Verifique sua internet e tente novamente." : "Não foi possível conectar ao servidor. Tente novamente.");
     } finally {
       setLoading(false);
     }
