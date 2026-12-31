@@ -20,5 +20,7 @@ export function authErrorMessage(error: { message?: string; code?: string; statu
     return "Senha fraca demais. Use pelo menos 6 caracteres.";
   if (code === "validation_failed" || msg.includes("invalid email"))
     return "E-mail inválido. Confira o endereço digitado.";
+  if (msg.includes("failed to fetch") || msg.includes("network"))
+    return "Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.";
   return error?.message ? `Não foi possível concluir: ${error.message}` : "Não foi possível concluir. Tente novamente.";
 }

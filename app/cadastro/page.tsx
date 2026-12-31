@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { createClient } from "@/lib/supabase/client";
 import { withTimeout, authErrorMessage } from "@/lib/auth-helpers";
@@ -17,6 +17,13 @@ export default function Cadastro() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [terms, setTerms] = useState(false);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  function showError(msg: string) {
+    setError(msg);
+    requestAnimationFrame(() => errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,8 +37,14 @@ export default function Cadastro() {
       const cleanName = name.trim();
       const cleanPhone = phone.trim();
 
-      if (!cleanName || !cleanPhone || !cleanEmail || password.length < 6) {
-        setError("Preencha todos os campos. A senha deve ter pelo menos 6 caracteres.");
+      const problem =
+        cleanName.length < 2 ? "Informe seu nome." :
+        cleanPhone.replace(/\D/g, "").length < 10 ? "Informe um WhatsApp válido com DDD, só números." :
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ? "Informe um e-mail válido, ex.: voce@email.com." :
+        password.length < 6 ? "A senha deve ter pelo menos 6 caracteres." :
+        !terms ? "Marque que você concorda com os termos de uso." : "";
+      if (problem) {
+        showError(problem);
         setLoading(false);
         return;
       }
@@ -68,11 +81,11 @@ export default function Cadastro() {
             router.refresh();
             return;
           }
-          setError(
+          showError(
             "Este e-mail já possui uma conta no CloudZap, mas a senha não confere. Entre com a senha usada no primeiro cadastro ou recupere a senha na página de login."
           );
         } else {
-          setError(authErrorMessage(signUpError as any));
+          showError(authErrorMessage(signUpError as any));
         }
         setLoading(false);
         return;
@@ -89,7 +102,7 @@ export default function Cadastro() {
           router.refresh();
           return;
         }
-        setError(
+        showError(
           signInError && String((signInError as any).code || "") === "email_not_confirmed"
             ? "Este e-mail já possui uma conta, mas ainda falta confirmar o e-mail. Verifique sua caixa de entrada ou recupere a senha no login."
             : "Este e-mail já possui uma conta no CloudZap, mas a senha não confere. Entre com a senha usada no primeiro cadastro ou recupere a senha na página de login."
@@ -114,7 +127,7 @@ export default function Cadastro() {
       }
     } catch (err: any) {
       console.error("Erro no cadastro:", err);
-      setError(err?.message === "timeout" ? "A conexão demorou demais e não respondeu. Verifique sua internet e tente novamente." : "Não foi possível conectar ao servidor. Verifique a conexão e tente novamente.");
+      showError(err?.message === "timeout" ? "A conexão demorou demais e não respondeu. Verifique sua internet e tente novamente." : "Não foi possível conectar ao servidor. Verifique a conexão e tente novamente.");
     } finally {
       setLoading(false);
     }
@@ -185,7 +198,7 @@ export default function Cadastro() {
                 Configure seu acesso e comece a organizar sua operação e cobranças.
               </p>
 
-              <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
                 <label className="block text-sm font-bold text-slate-700">
                   Nome
                   <input
@@ -237,12 +250,13 @@ export default function Cadastro() {
                 </label>
 
                 <label className="flex cursor-pointer items-start gap-2 text-xs leading-5 text-slate-500">
-                  <input type="checkbox" required className="mt-1 accent-blue-600" />
+                  <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-1 accent-blue-600" />
                   <span>Concordo com os termos de uso do CloudZap.</span>
                 </label>
 
                 {error && (
                   <div
+                    ref={errorRef}
                     role="alert"
                     className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm font-semibold text-red-700"
                   >
