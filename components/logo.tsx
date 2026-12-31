@@ -81,7 +81,7 @@ export function Logo({ dark = false }: { dark?: boolean } = {}) {
           Cloud<span className="text-blue-500">Zap</span>
         </div>
         <div className="text-[9px] font-semibold uppercase tracking-widest text-slate-400">
-          CRM · Cobranças · Automação
+          Cobranças · Automação
         </div>
       </div>
     </div>

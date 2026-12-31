@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Menu, Bell } from "lucide-react";
 import { Sidebar } from "./sidebar";
+import { TrialBanner } from "./trial-banner";
 
 export function DashboardShell({
   children,
@@ -46,7 +47,7 @@ export function DashboardShell({
             </div>
           </div>
         </header>
-        <div className="p-4 md:p-8">{children}</div>
+        <div className="p-4 md:p-8"><TrialBanner />{children}</div>
       </main>
     </div>
   );

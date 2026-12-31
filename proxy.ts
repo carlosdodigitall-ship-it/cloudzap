@@ -28,7 +28,7 @@ export async function proxy(request: NextRequest) {
     path.startsWith("/admin") ||
     path.startsWith("/dashboard") ||
     path.startsWith("/assinatura") ||
-    ["/clientes","/planos","/categorias","/cobrancas","/recorrencias","/financeiro","/whatsapp","/relatorios","/configuracoes"].some((p) => path.startsWith(p));
+    ["/clientes","/planos","/produtos","/categorias","/cobrancas","/recorrencias","/financeiro","/whatsapp","/integracoes","/relatorios","/tutoriais","/sugestoes","/configuracoes"].some((p) => path.startsWith(p));
 
   if (!supabaseUrl || !supabasePublishableKey) {
     if (protectedRoute) {
@@ -113,6 +113,10 @@ export const config = {
     "/financeiro/:path*",
     "/whatsapp/:path*",
     "/relatorios/:path*",
+    "/produtos/:path*",
+    "/integracoes/:path*",
+    "/tutoriais/:path*",
+    "/sugestoes/:path*",
     "/configuracoes/:path*",
     "/login",
   ],

@@ -6,8 +6,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "CloudZap | CRM, Cobranças e Automação",
-  description: "CloudZap: CRM, clientes, cobranças, automação, financeiro e recorrências em um só lugar.",
+  title: "CloudZap | Gestor de Cobranças e Automação",
+  description: "CloudZap: gestor de cobrança — clientes, cobranças, automação no WhatsApp, financeiro e recorrências em um só lugar.",
   icons: { icon: "/favicon.svg", shortcut: "/favicon.svg", apple: "/favicon.svg" },
 };
 

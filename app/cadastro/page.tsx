@@ -140,23 +140,23 @@ export default function Cadastro() {
           <Logo />
           <div className="mt-20">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-bold">
-              <Sparkles size={16} /> Comece sua organização
+              <Sparkles size={16} /> Teste grátis por 7 dias
             </span>
             <h2 className="mt-6 text-5xl font-black leading-tight tracking-tight">
-              Seu negócio mais organizado começa aqui.
+              7 dias grátis para organizar sua cobrança.
             </h2>
             <p className="mt-5 max-w-md text-lg leading-8 text-blue-50">
-              Clientes, cobranças, recorrências e WhatsApp Z-API integrados em uma experiência profissional.
+              Clientes, cobranças, recorrências e régua de lembretes no WhatsApp. Sem cartão para testar; ao fim dos 7 dias, assine um plano para continuar.
             </p>
             <div className="mt-8 space-y-4 text-sm font-semibold">
               <p>
-                <Check className="mr-2 inline text-blue-200" /> Cadastro rápido e seguro
+                <Check className="mr-2 inline text-blue-200" /> Teste grátis de 7 dias, até 10 clientes
               </p>
               <p>
                 <Check className="mr-2 inline text-blue-200" /> Dashboard com dados em tempo real
               </p>
               <p>
-                <Check className="mr-2 inline text-blue-200" /> WhatsApp Z-API e cobranças automáticas
+                <Check className="mr-2 inline text-blue-200" /> Sem cartão para começar o teste
               </p>
             </div>
           </div>
@@ -174,8 +174,7 @@ export default function Cadastro() {
               </div>
               <h2 className="text-2xl font-black text-slate-900">Conta criada com sucesso!</h2>
               <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-                Sua conta foi cadastrada no CloudZap. Se a confirmação de e-mail estiver ativada no seu Supabase,
-                verifique sua caixa de entrada. Você já pode fazer login para acessar o painel.
+                Sua conta foi cadastrada e seu teste grátis de 7 dias já está valendo. Se a confirmação de e-mail estiver ativada, verifique sua caixa de entrada. Faça login para acessar o painel.
               </p>
               <div className="pt-4">
                 <Link
@@ -190,9 +189,9 @@ export default function Cadastro() {
           ) : (
             <>
               <p className="text-sm font-extrabold uppercase tracking-widest text-blue-700">CloudZap</p>
-              <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">Crie sua conta</h1>
+              <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">Comece seu teste grátis de 7 dias</h1>
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Configure seu acesso e comece a organizar sua operação e cobranças.
+                Crie sua conta e use o CloudZap grátis por 7 dias (até 10 clientes), sem cartão. Depois do teste, assine um plano para não perder o acesso ao painel.
               </p>
 
               <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
@@ -271,7 +270,7 @@ export default function Cadastro() {
                   disabled={loading}
                   className="w-full rounded-2xl bg-gradient-to-r from-blue-800 via-blue-600 to-blue-500 py-4 font-black text-white shadow-lg shadow-blue-700/20 transition hover:from-blue-900 hover:via-blue-700 hover:to-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {loading ? "Criando sua conta..." : "Criar minha conta"}
+                  {loading ? "Criando sua conta..." : "Começar teste grátis de 7 dias"}
                 </button>
               </form>
 

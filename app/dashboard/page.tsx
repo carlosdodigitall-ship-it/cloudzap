@@ -131,7 +131,6 @@ export default function Dashboard(){
       {label:"Cobranças",desc:"Controle vencimentos e pagamentos.",href:"/cobrancas",icon:ReceiptText,box:"bg-gradient-to-br from-blue-800 to-blue-600",soft:"bg-blue-50",text:"text-blue-800"},
       {label:"Planos",desc:"Organize seus planos e serviços.",href:"/planos",icon:WalletCards,box:"bg-gradient-to-br from-sky-600 to-blue-600",soft:"bg-sky-50",text:"text-sky-800"},
       {label:"Financeiro",desc:"Acompanhe sua movimentação.",href:"/financeiro",icon:TrendingUp,box:"bg-gradient-to-br from-blue-600 to-cyan-500",soft:"bg-blue-50",text:"text-blue-700"},
-      {label:"CRM",desc:"Gerencie leads e oportunidades.",href:"/crm/kanban",icon:ArrowUpRight,box:"bg-gradient-to-br from-blue-900 to-blue-700",soft:"bg-blue-50",text:"text-blue-900"},
       {label:"WhatsApp",desc:"Centralize sua comunicação.",href:"/whatsapp",icon:MessagesSquare,box:"bg-gradient-to-br from-cyan-600 to-blue-500",soft:"bg-cyan-50",text:"text-cyan-800"},
       {label:"Relatórios",desc:"Veja indicadores da operação.",href:"/relatorios",icon:BarChart3,box:"bg-gradient-to-br from-blue-700 to-sky-500",soft:"bg-blue-50",text:"text-blue-800"},
       {label:"Integrações",desc:"Conecte suas ferramentas.",href:"/integracoes",icon:PlugZap,box:"bg-gradient-to-br from-slate-900 to-blue-800",soft:"bg-blue-50",text:"text-blue-900"}

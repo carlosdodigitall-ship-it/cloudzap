@@ -27,7 +27,7 @@ export default function Home() {
           </nav>
           <div className="flex gap-2">
             <Link href="/login" className="rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50">Entrar</Link>
-            <Link href="/cadastro" className="rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-blue-500 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-700/20 hover:from-blue-800 hover:via-blue-700 hover:to-blue-600">Começar agora</Link>
+            <Link href="/cadastro" className="rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-blue-500 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-700/20 hover:from-blue-800 hover:via-blue-700 hover:to-blue-600">Teste grátis 7 dias</Link>
           </div>
         </div>
       </header>
@@ -36,7 +36,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:py-28">
           <div>
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2 text-xs font-extrabold text-blue-700 shadow-sm">
-              <Sparkles size={15} /> Gestor de cobrança completo
+              <Sparkles size={15} /> Teste grátis por 7 dias · sem cartão
             </div>
             <h1 className="max-w-3xl text-5xl font-black tracking-[-0.04em] text-slate-950 sm:text-6xl lg:text-7xl">
               Cobre seus clientes no WhatsApp e <span className="text-blue-600">receba em dia.</span>
@@ -46,12 +46,13 @@ export default function Home() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/cadastro" className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-700 via-blue-600 to-blue-500 px-7 py-4 font-extrabold text-white shadow-xl shadow-blue-700/25 hover:from-blue-800 hover:via-blue-700 hover:to-blue-600">
-                Criar minha conta <ArrowRight size={18} />
+                Começar teste grátis de 7 dias <ArrowRight size={18} />
               </Link>
               <a href="#recursos" className="rounded-2xl border border-slate-200 bg-white px-7 py-4 text-center font-extrabold text-slate-800 hover:bg-slate-50">Conhecer recursos</a>
             </div>
             <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-slate-500">
-              <span><CheckCircle2 size={16} className="mr-1 inline text-blue-500" /> Interface simples</span>
+              <span><CheckCircle2 size={16} className="mr-1 inline text-blue-500" /> 7 dias grátis, sem cartão</span>
+              <span><CheckCircle2 size={16} className="mr-1 inline text-blue-500" /> Até 10 clientes no teste</span>
               <span><CheckCircle2 size={16} className="mr-1 inline text-blue-500" /> Visão financeira</span>
               <span><CheckCircle2 size={16} className="mr-1 inline text-blue-500" /> Acesso online</span>
             </div>
@@ -142,14 +143,14 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-5xl px-5 pb-20">
-        <div className="rounded-[2rem] bg-gradient-to-br from-blue-900 via-blue-700 to-blue-600 p-8 text-white shadow-2xl shadow-blue-900/25 sm:p-12"><div className="max-w-2xl"><ShieldCheck size={28}/><h2 className="mt-5 text-3xl font-black sm:text-4xl">Mais organização para sua cobrança. Mais clareza para sua gestão.</h2><p className="mt-4 leading-7 text-blue-100">Comece sua estrutura no CloudZap e evolua sua operação conforme sua necessidade.</p><Link href="/cadastro" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 font-extrabold text-blue-800 shadow-lg">Criar minha conta <ArrowRight size={18}/></Link></div></div>
+        <div className="rounded-[2rem] bg-gradient-to-br from-blue-900 via-blue-700 to-blue-600 p-8 text-white shadow-2xl shadow-blue-900/25 sm:p-12"><div className="max-w-2xl"><ShieldCheck size={28}/><h2 className="mt-5 text-3xl font-black sm:text-4xl">Mais organização para sua cobrança. Mais clareza para sua gestão.</h2><p className="mt-4 leading-7 text-blue-100">Comece com 7 dias de teste grátis, sem cartão, e evolua sua operação conforme sua necessidade.</p><Link href="/cadastro" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 font-extrabold text-blue-800 shadow-lg">Começar teste grátis de 7 dias <ArrowRight size={18}/></Link></div></div>
       </section>
 
       <section id="faq" className="border-t border-slate-200 bg-slate-50">
         <div className="mx-auto max-w-4xl px-5 py-20">
           <div className="text-center"><p className="text-sm font-extrabold uppercase tracking-widest text-blue-600">FAQ</p><h2 className="mt-3 text-3xl font-black">Perguntas frequentes</h2></div>
           <div className="mt-10 space-y-3">
-            {[["Preciso instalar alguma coisa?","Não. O CloudZap foi pensado para acesso online, pelo navegador."],["Posso começar com poucos clientes?","Sim. A estrutura foi desenhada para acompanhar operações de diferentes tamanhos."],["O sistema trabalha com cobranças recorrentes?","Sim. Existe uma área própria para organizar recorrências e acompanhar seus ciclos."],["Posso testar antes de contratar um plano?","O cadastro inicial permite entrar na plataforma e conhecer a experiência. As condições comerciais podem ser ajustadas antes da cobrança dos planos."]].map(([q,a])=><details key={q} className="group rounded-2xl border border-slate-200 bg-white p-5"><summary className="cursor-pointer list-none font-extrabold text-slate-800">{q}</summary><p className="mt-3 pr-6 text-sm leading-6 text-slate-500">{a}</p></details>)}
+            {[["Preciso instalar alguma coisa?","Não. O CloudZap foi pensado para acesso online, pelo navegador."],["Posso começar com poucos clientes?","Sim. A estrutura foi desenhada para acompanhar operações de diferentes tamanhos."],["O sistema trabalha com cobranças recorrentes?","Sim. Existe uma área própria para organizar recorrências e acompanhar seus ciclos."],["Posso testar antes de contratar um plano?","Sim. Você ganha 7 dias de teste grátis (até 10 clientes), sem cartão. Se não assinar um plano ao fim do teste, o acesso ao painel é bloqueado automaticamente até a ativação."]].map(([q,a])=><details key={q} className="group rounded-2xl border border-slate-200 bg-white p-5"><summary className="cursor-pointer list-none font-extrabold text-slate-800">{q}</summary><p className="mt-3 pr-6 text-sm leading-6 text-slate-500">{a}</p></details>)}
           </div>
         </div>
       </section>
