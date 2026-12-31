@@ -1,14 +1,19 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+// IMPORTANTE: fallback deve ser o MESMO projeto de lib/supabase/client.ts.
+// Antes apontava para o projeto antigo (yfssdwvbghxyeqqhofal, inexistente):
+// sem env vars na Vercel, o cadastro criava sessao no projeto novo, mas o
+// proxy validava no antigo, getClaims() voltava null e /dashboard devolvia
+// para /login sem mensagem — "criando... e volta ao normal".
 const supabaseUrl =
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
-  "https://yfssdwvbghxyeqqhofal.supabase.co";
+  "https://sqeseadczserwzipwiju.supabase.co";
 
 const supabasePublishableKey =
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  "sb_publishable_byunObufi15FArLjOh9-Cg_BLij9JCb";
+  "sb_publishable_-XItK3jsbobRAS0ENKOh0g_-xCzWF1v";
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;

@@ -77,8 +77,7 @@ export default function Cadastro() {
               password,
             }));
           if (!signInError && signInData.session) {
-            router.replace("/dashboard");
-            router.refresh();
+            window.location.assign("/dashboard");
             return;
           }
           showError(
@@ -98,8 +97,7 @@ export default function Cadastro() {
         const { data: signInData, error: signInError } =
           await withTimeout(supabase.auth.signInWithPassword({ email: cleanEmail, password }));
         if (!signInError && signInData.session) {
-          router.replace("/dashboard");
-          router.refresh();
+          window.location.assign("/dashboard");
           return;
         }
         showError(
@@ -119,8 +117,7 @@ export default function Cadastro() {
       }).catch(() => {});
 
       if (data.session) {
-        router.replace("/dashboard");
-        router.refresh();
+        window.location.assign("/dashboard");
       } else {
         // Conta criada, aguardando confirmação ou login direto
         setSuccess(true);

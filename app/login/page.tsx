@@ -34,8 +34,7 @@ export default function Login() {
         return;
       }
       const next = new URLSearchParams(window.location.search).get("next");
-      router.replace(next && next.startsWith("/") ? next : "/dashboard");
-      router.refresh();
+      window.location.assign(next && next.startsWith("/") ? next : "/dashboard");
     } catch (err: any) {
       console.error("Erro no login:", err);
       setError(err?.message === "timeout" ? "A conexão demorou demais e não respondeu. Verifique sua internet e tente novamente." : "Não foi possível conectar ao servidor. Tente novamente.");
