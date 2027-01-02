@@ -5,7 +5,7 @@ SaaS de gestão de clientes, produtos/planos, cobranças recorrentes e financeir
 ## O que tem
 - Página de vendas (`app/page.tsx`) com planos, recursos e CTA para cadastro
 - Cadastro e login reais via Supabase Auth (`app/cadastro`, `app/login`)
-- App com barra lateral: Dashboard, CRM, Clientes, Produtos, Planos, Cobranças, Recorrências, Financeiro, Relatórios, WhatsApp, Integrações e Configurações
+- App com barra lateral: Dashboard, Clientes, Produtos, Planos, Cobranças, Recorrências, Financeiro, Relatórios, WhatsApp, Integrações e Configurações
 - Banco Supabase com tabelas e RLS por organização/dono (`supabase/schema.sql`): profiles, organizations, plans, products, customers, charges, transactions e demais tabelas do sistema
 - Mensagens de cobrança pelo WhatsApp e automação de cobranças (cron)
 
