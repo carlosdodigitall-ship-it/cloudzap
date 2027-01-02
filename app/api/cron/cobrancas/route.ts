@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getWhatsAppProvider } from "@/lib/whatsapp";
+import { providerForRow, syncRow } from "@/lib/whatsapp/server-session";
 
 export const runtime = "nodejs";
 
@@ -20,8 +20,7 @@ export async function GET(req: Request) {
     const authHeader = req.headers.get("authorization");
     const cronSecret = process.env.CRON_SECRET;
 
-    // Se CRON_SECRET estiver configurado no servidor, valida
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+    if ((!cronSecret && process.env.NODE_ENV === "production") || (cronSecret && authHeader !== `Bearer ${cronSecret}`)) {
       return NextResponse.json({ error: "Acesso não autorizado ao cron." }, { status: 401 });
     }
 
@@ -32,7 +31,7 @@ export async function GET(req: Request) {
     const { data: instances } = await admin
       .from("whatsapp_instances")
       .select("*")
-      .eq("status", "connected");
+      .limit(100);
 
     if (!instances || instances.length === 0) {
       return NextResponse.json({ ok: true, message: "Nenhuma instância WhatsApp conectada para envios." });
@@ -42,16 +41,16 @@ export async function GET(req: Request) {
     let totalErrors = 0;
 
     for (const inst of instances) {
-      const papi = getWhatsAppProvider({
-        instanceId: inst.instance_id,
-        token: inst.token || process.env.ZAPI_TOKEN,
-        clientToken: inst.client_token || process.env.ZAPI_CLIENT_TOKEN,
-      });
+      let papi;
+      try { papi = providerForRow(inst); } catch { totalErrors++; continue; }
 
+      const remote = await papi.getStatus(inst.instance_id).catch(() => null);
+      if (remote) await syncRow(admin, inst, remote);
+      if (!remote?.connected) { totalErrors++; continue; }
       // Busca cobranças da organização vencendo hoje ou atrasadas
       const { data: charges } = await admin
         .from("charges")
-        .select("id,amount,due_date,description,pix_code,customer_id,customers(id,name,phone,automatic_message)")
+        .select("id,amount,due_date,description,pix_code,last_reminder_at,customer_id,customers(id,name,phone,automatic_message)")
         .eq("organization_id", inst.organization_id)
         .in("status", ["pending", "overdue"])
         .lte("due_date", today)
@@ -61,6 +60,7 @@ export async function GET(req: Request) {
         const customer = Array.isArray(charge.customers) ? charge.customers[0] : charge.customers;
         if (!customer || customer.automatic_message === false) continue;
 
+        if (charge.last_reminder_at && String(charge.last_reminder_at).slice(0,10) === today) continue;
         const phone = customer.phone?.replace(/\D/g, "");
         if (!phone || phone.length < 10) continue;
 
@@ -91,6 +91,7 @@ export async function GET(req: Request) {
           }).eq("id", charge.id);
 
           totalSent++;
+          await new Promise((r) => setTimeout(r, 3500));
         } catch {
           totalErrors++;
         }

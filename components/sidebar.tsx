@@ -340,7 +340,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
               </div>
               <div>
                 <p className="text-xs font-black tracking-tight">CloudZap Gestor</p>
-                <p className="text-[10px] text-blue-200/80">Painel & WhatsApp Z-API</p>
+                <p className="text-[10px] text-blue-200/80">Painel & WhatsApp</p>
               </div>
             </div>
           </div>

@@ -1,54 +1,18 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { getWhatsAppProvider } from "@/lib/whatsapp";
-
-export const runtime = "nodejs";
-
-export async function POST(req: Request) {
-  try {
-    const body = await req.json().catch(() => ({}));
-    const phone = String(body.phone || "").trim();
-    if (!phone) return NextResponse.json({ error: "Informe o número de teste com DDD." }, { status: 400 });
-
-    const s = await createClient();
-    const { data: { user } } = await s.auth.getUser();
-    if (!user) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
-
-    const { data: m } = await s
-      .from("organization_members")
-      .select("organization_id")
-      .eq("user_id", user.id)
-      .limit(1)
-      .maybeSingle();
-
-    if (!m) return NextResponse.json({ error: "Organização não encontrada." }, { status: 400 });
-
-    const a = createAdminClient();
-    const { data: row } = await a
-      .from("whatsapp_instances")
-      .select("*")
-      .eq("organization_id", m.organization_id)
-      .maybeSingle();
-
-    if (!row) return NextResponse.json({ error: "Conecte o WhatsApp primeiro." }, { status: 400 });
-
-    const papi = getWhatsAppProvider({
-      instanceId: row.instance_id,
-      token: row.token || process.env.ZAPI_TOKEN,
-      clientToken: row.client_token || process.env.ZAPI_CLIENT_TOKEN,
-    });
-
-    const result = await papi.sendMessage(
-      {
-        to: phone,
-        message: "✅ *CloudZap / GESTOR-INOVE*\n\nTeste de conexão realizado com sucesso via Z-API! Seu WhatsApp está conectado e pronto para enviar mensagens e cobranças automáticas.",
-      },
-      row.instance_id
-    );
-
-    return NextResponse.json({ ok: true, ...result });
-  } catch (e: any) {
-    return NextResponse.json({ error: e?.message || "Falha no envio de teste." }, { status: 500 });
-  }
+import { getInstanceRow, providerForRow, requireOrganization, syncRow } from "@/lib/whatsapp/server-session";
+export const runtime="nodejs"; export const maxDuration=60;
+export async function POST(req:Request){
+ try{
+  const body=await req.json().catch(()=>({})); const phone=String(body.phone||"").trim();
+  if(!phone) return NextResponse.json({error:"Informe o número de teste com DDD."},{status:400});
+  const ctx=await requireOrganization();
+  if("error" in ctx) return NextResponse.json({error:ctx.error},{status:ctx.status});
+  const row=await getInstanceRow(ctx.admin,ctx.organizationId);
+  if(!row) return NextResponse.json({error:"Conecte o WhatsApp primeiro."},{status:409});
+  const provider=providerForRow(row);
+  const remote=await provider.getStatus(row.instance_id); await syncRow(ctx.admin,row,remote);
+  if(!remote?.connected) return NextResponse.json({error:"WhatsApp não conectado."},{status:409});
+  const result=await provider.sendMessage({to:phone,message:"✅ *CloudZap*\n\nTeste realizado com sucesso pelo seu WhatsApp conectado. Pronto para enviar cobranças aos seus clientes."},row.instance_id);
+  return NextResponse.json({ok:true,...result});
+ }catch(e:any){return NextResponse.json({error:e?.message||"Falha no envio de teste.",code:e?.code},{status:e?.status||500});}
 }

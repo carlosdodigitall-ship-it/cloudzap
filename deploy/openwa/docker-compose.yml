@@ -1,0 +1,55 @@
+# OpenWA para o CloudZap — VPS com Docker (NÃO roda na Vercel)
+# Uso: cp .env.example .env  (defina OPENWA_DOMAIN)  &&  docker compose up -d
+# Depois: docker exec openwa-api cat /app/data/.api-key  -> OPENWA_API_KEY na Vercel
+services:
+  openwa-api:
+    image: ghcr.io/rmyndharis/openwa:latest
+    container_name: openwa-api
+    restart: unless-stopped
+    stop_grace_period: 90s
+    environment:
+      NODE_ENV: production
+      PORT: "2785"
+      # Baileys: leve (~30-80MB/sessão), ideal p/ vários usuários do CloudZap.
+      # Troque para whatsapp-web.js se preferir Chromium (300-500MB/sessão).
+      ENGINE_TYPE: baileys
+      DATABASE_TYPE: sqlite
+      DATABASE_SYNCHRONIZE: "false"
+      SEND_PACING_ENABLED: "true"
+      SEND_PACING_MIN_GAP_MS: "3000"
+      SEND_PACING_MAX_PER_HOUR: "60"
+    volumes:
+      - openwa-data:/app/data
+    # Sem porta pública: só o Caddy (HTTPS) fala com a API.
+    expose:
+      - "2785"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - openwa-net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: openwa-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      OPENWA_DOMAIN: ${OPENWA_DOMAIN:?defina OPENWA_DOMAIN no .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - openwa-api
+    networks:
+      - openwa-net
+
+volumes:
+  openwa-data:   # sessões/credenciais WhatsApp — faça backup deste volume
+  caddy-data:
+  caddy-config:
+
+networks:
+  openwa-net:

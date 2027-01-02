@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getWhatsAppProvider } from "@/lib/whatsapp";
+import { providerForRow, syncRow } from "@/lib/whatsapp/server-session";
 
 export const runtime = "nodejs";
 
@@ -40,24 +40,25 @@ export async function POST(req: Request) {
       .eq("organization_id", member.organization_id)
       .maybeSingle();
 
-    if (!instance || instance.status !== "connected") {
+    if (!instance) {
       return NextResponse.json({
-        error: "WhatsApp não está conectado. Conecte sua instância da Z-API no menu WhatsApp antes de rodar os envios automáticos."
+        error: "WhatsApp não está conectado. Conecte seu WhatsApp pelo QR Code no menu WhatsApp antes de rodar os envios automáticos."
       }, { status: 400 });
     }
 
-    const papi = getWhatsAppProvider({
-      instanceId: instance.instance_id,
-      token: instance.token || process.env.ZAPI_TOKEN,
-      clientToken: instance.client_token || process.env.ZAPI_CLIENT_TOKEN,
-    });
+    const papi = providerForRow(instance);
+    const remote = await papi.getStatus(instance.instance_id).catch(() => null);
+    if (remote) await syncRow(admin, instance, remote);
+    if (!remote?.connected) {
+      return NextResponse.json({ error: "Seu WhatsApp não está conectado. Acesse o menu WhatsApp e escaneie o QR Code." }, { status: 409 });
+    }
 
     const today = new Date().toISOString().split("T")[0];
 
     // Busca cobranças pendentes ou vencidas
     const { data: charges, error: chargesErr } = await admin
       .from("charges")
-      .select("id,amount,due_date,description,pix_code,payment_method,whatsapp_message_sent,customer_id,customers(id,name,phone,automatic_message)")
+      .select("id,amount,due_date,description,pix_code,payment_method,whatsapp_message_sent,last_reminder_at,customer_id,customers(id,name,phone,automatic_message)")
       .eq("organization_id", member.organization_id)
       .in("status", ["pending", "overdue"])
       .lte("due_date", today)
@@ -78,6 +79,7 @@ export async function POST(req: Request) {
       // Se o cliente tem a automação desligada, pula
       if (customer.automatic_message === false) continue;
 
+      if (charge.last_reminder_at && String(charge.last_reminder_at).slice(0,10) === today) continue;
       const phone = customer.phone?.replace(/\D/g, "");
       if (!phone || phone.length < 10) continue;
 
@@ -108,6 +110,7 @@ export async function POST(req: Request) {
         }).eq("id", charge.id);
 
         sentCount++;
+        await new Promise((r) => setTimeout(r, 3500));
       } catch (err: any) {
         failedCount++;
         errors.push(`${customer.name}: ${err?.message || "Erro no envio"}`);
@@ -120,7 +123,7 @@ export async function POST(req: Request) {
       sentCount,
       failedCount,
       errors: errors.slice(0, 5),
-      message: `Disparo automático concluído: ${sentCount} cobranças enviadas via Z-API WhatsApp (${failedCount} falhas).`
+      message: `Disparo automático concluído: ${sentCount} cobranças enviadas via seu WhatsApp conectado (${failedCount} falhas).`
     });
   } catch (e: any) {
     return NextResponse.json({ error: e?.message || "Erro ao processar cobranças automáticas." }, { status: 500 });

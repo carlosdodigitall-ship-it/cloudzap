@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getWhatsAppProvider } from "@/lib/whatsapp";
+import { providerForRow, syncRow } from "@/lib/whatsapp/server-session";
 
 export const runtime = "nodejs";
 
@@ -63,17 +63,18 @@ export async function POST(req: Request) {
       .eq("organization_id", member.organization_id)
       .maybeSingle();
 
-    if (!instance || instance.status !== "connected") {
+    if (!instance) {
       return NextResponse.json({
         error: "Seu WhatsApp não está conectado. Acesse o menu WhatsApp para validar o QR Code antes de enviar cobranças."
       }, { status: 400 });
     }
 
-    const papi = getWhatsAppProvider({
-      instanceId: instance.instance_id,
-      token: instance.token || process.env.ZAPI_TOKEN,
-      clientToken: instance.client_token || process.env.ZAPI_CLIENT_TOKEN,
-    });
+    const papi = providerForRow(instance);
+    const remote = await papi.getStatus(instance.instance_id).catch(() => null);
+    if (remote) await syncRow(admin, instance, remote);
+    if (!remote?.connected) {
+      return NextResponse.json({ error: "Seu WhatsApp não está conectado. Acesse o menu WhatsApp e escaneie o QR Code." }, { status: 409 });
+    }
 
     const clientName = customer?.name || "Cliente";
     const amountStr = formatCurrency(charge.amount);

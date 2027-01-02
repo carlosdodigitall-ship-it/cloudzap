@@ -12,8 +12,6 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
-  QrCode,
-  KeyRound,
 } from "lucide-react";
 
 export default function ConfiguracoesPage() {
@@ -21,10 +19,6 @@ export default function ConfiguracoesPage() {
   const [saving, setSaving] = useState(false);
   const [orgName, setOrgName] = useState("");
   const [orgId, setOrgId] = useState("");
-  const [zapiInstanceId, setZapiInstanceId] = useState("");
-  const [zapiToken, setZapiToken] = useState("");
-  const [zapiClientToken, setZapiClientToken] = useState("");
-  const [pixKey, setPixKey] = useState("");
   const [whatsappConnected, setWhatsappConnected] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -55,19 +49,9 @@ export default function ConfiguracoesPage() {
           const org = Array.isArray(member.organizations) ? member.organizations[0] : member.organizations;
           if (org?.name) setOrgName(org.name);
 
-          // Busca dados da instância WhatsApp se existir
-          const { data: inst } = await supabase
-            .from("whatsapp_instances")
-            .select("instance_id,token,client_token,status")
-            .eq("organization_id", member.organization_id)
-            .maybeSingle();
-
-          if (inst) {
-            setZapiInstanceId(inst.instance_id || "");
-            setZapiToken(inst.token || "");
-            setZapiClientToken(inst.client_token || "");
-            setWhatsappConnected(inst.status === "connected");
-          }
+          const statusRes = await fetch("/api/whatsapp/status", { cache: "no-store" });
+          const statusData = await statusRes.json().catch(() => ({}));
+          setWhatsappConnected(Boolean(statusData.connected));
         }
       } catch (err: any) {
         setError(err?.message || "Erro ao carregar configurações.");
@@ -93,27 +77,6 @@ export default function ConfiguracoesPage() {
         await supabase.from("organizations").update({ name: orgName }).eq("id", orgId);
       }
 
-      // Se informou credenciais da Z-API, envia para rota de conexão
-      if (zapiInstanceId || zapiToken) {
-        const res = await fetch("/api/whatsapp/connect", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            instanceId: zapiInstanceId,
-            token: zapiToken,
-            clientToken: zapiClientToken,
-          }),
-        });
-
-        const d = await res.json().catch(() => ({}));
-        if (!res.ok || d.error) {
-          setError(d.error || "Erro ao conectar com as novas credenciais da Z-API.");
-          setSaving(false);
-          return;
-        }
-        if (d.connected) setWhatsappConnected(true);
-      }
-
       setMessage("Configurações salvas com sucesso!");
     } catch (err: any) {
       setError(err?.message || "Erro ao salvar.");
@@ -128,7 +91,7 @@ export default function ConfiguracoesPage() {
         <div>
           <h1 className="text-2xl font-black text-slate-900">Configurações Gerais</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Gerencie sua organização, parâmetros da Z-API e dados da sua empresa.
+            Gerencie sua organização, conexão do WhatsApp e dados da sua empresa.
           </p>
         </div>
 
@@ -176,7 +139,7 @@ export default function ConfiguracoesPage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <MessageCircle className="text-blue-700" size={20} />
-                  <h2 className="font-black text-slate-900">Integração Z-API (WhatsApp)</h2>
+                  <h2 className="font-black text-slate-900">WhatsApp das cobranças</h2>
                 </div>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-bold ${
@@ -187,43 +150,10 @@ export default function ConfiguracoesPage() {
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                Configure os dados fornecidos pelo painel da Z-API para habilitar o envio de cobranças e notificações automáticas.
+                Conecte seu próprio WhatsApp escaneando o QR Code. Nenhuma credencial precisa ser digitada aqui.
               </p>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">ID da Instância Z-API</label>
-                  <input
-                    type="text"
-                    value={zapiInstanceId}
-                    onChange={(e) => setZapiInstanceId(e.target.value)}
-                    placeholder="Ex: 3B497D2140D8C0B..."
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Token da Instância</label>
-                  <input
-                    type="text"
-                    value={zapiToken}
-                    onChange={(e) => setZapiToken(e.target.value)}
-                    placeholder="Ex: 8A194BC69E81..."
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-600"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Client-Token Z-API (Opcional)</label>
-                <input
-                  type="text"
-                  value={zapiClientToken}
-                  onChange={(e) => setZapiClientToken(e.target.value)}
-                  placeholder="Ex: F6291C80..."
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-600"
-                />
-              </div>
+              <a href="/whatsapp" className="inline-flex rounded-xl bg-emerald-700 px-5 py-3 text-sm font-black text-white hover:bg-emerald-800">Abrir conexão por QR Code</a>
             </section>
 
             <div className="flex justify-end">

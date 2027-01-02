@@ -376,7 +376,7 @@ export default function CobrancasPage() {
           <div>
             <h1 className="text-2xl font-black tracking-tight text-slate-900">Gestão de Cobranças</h1>
             <p className="mt-1 text-sm text-slate-500">
-              Controle de faturas, disparo de cobranças via WhatsApp Z-API e automações.
+              Controle de faturas, disparo de cobranças pelo seu WhatsApp conectado e automações.
             </p>
           </div>
 
@@ -594,7 +594,7 @@ export default function CobrancasPage() {
                             <button
                               onClick={() => sendWhatsAppCharge(charge.id)}
                               disabled={sendingChargeId === charge.id || !customer?.phone}
-                              title={customer?.phone ? "Enviar cobrança via WhatsApp Z-API" : "Cliente sem telefone"}
+                              title={customer?.phone ? "Enviar cobrança pelo seu WhatsApp conectado" : "Cliente sem telefone"}
                               className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-[11px] font-black text-white hover:bg-blue-700 disabled:opacity-40 transition"
                             >
                               {sendingChargeId === charge.id ? (
